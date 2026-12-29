@@ -152,7 +152,7 @@ export function VideoPlayer({
   };
 
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-zinc-200 bg-zinc-950 shadow-sm">
+    <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-[#E3ECEA] bg-[#0B1C1A] shadow-card">
       <YouTube
         key={`${videoId}-${youtubeVideoId}`}
         videoId={youtubeVideoId}

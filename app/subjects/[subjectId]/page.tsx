@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, BookOpen, Clock, Layers, Lock } from 'lucide-react';
+import { SubjectCover } from '@/components/SubjectCover';
 import { apiClient, getApiErrorMessage } from '@/lib/apiClient';
 import { formatTotalDuration } from '@/lib/format';
 import { FirstVideoResponse, Subject } from '@/lib/types';
@@ -67,7 +68,6 @@ export default function SubjectOverviewPage() {
               return;
             }
           } catch {
-            // Fall through to overview if no videos exist yet
             if (!cancelled) setIsRedirecting(false);
           }
         }
@@ -94,10 +94,10 @@ export default function SubjectOverviewPage() {
   if (isLoading || isRedirecting || !isInitialized) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
-        <div className="flex flex-col items-center justify-center rounded-xl border border-zinc-200 bg-white px-6 py-16 text-center">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-zinc-300 border-t-zinc-900" />
-          <p className="mt-4 text-sm text-zinc-600">
-            {isRedirecting ? 'Opening your next lesson...' : 'Loading subject...'}
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E3ECEA] bg-white px-6 py-16 text-center shadow-card">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#D5EFEA] border-t-[#0D5249]" />
+          <p className="mt-4 text-sm text-[#566B67]">
+            {isRedirecting ? 'Opening your next lesson...' : 'Loading course...'}
           </p>
         </div>
       </div>
@@ -112,7 +112,7 @@ export default function SubjectOverviewPage() {
         </div>
         <Link
           href="/"
-          className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-zinc-700 hover:text-zinc-900"
+          className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#0D5249] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to subjects
@@ -125,43 +125,35 @@ export default function SubjectOverviewPage() {
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
       <Link
         href="/"
-        className="inline-flex items-center gap-1.5 text-sm text-zinc-500 transition-colors hover:text-zinc-900"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#566B67] transition-colors hover:text-[#0D5249]"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>All subjects</span>
       </Link>
 
-      <div className="mt-6 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
-        {subject.thumbnail_url && (
-          <div className="aspect-[21/9] w-full overflow-hidden bg-zinc-100">
-            <img
-              src={subject.thumbnail_url}
-              alt={subject.title}
-              className="h-full w-full object-cover"
-            />
-          </div>
-        )}
+      <div className="mt-6 overflow-hidden rounded-2xl border border-[#E3ECEA] bg-white shadow-card">
+        <SubjectCover subject={subject} variant="hero" />
 
         <div className="p-6 sm:p-8">
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
+          <h1 className="font-serif text-2xl font-semibold tracking-[-0.02em] text-[#112220] sm:text-3xl">
             {subject.title}
           </h1>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-zinc-600">
+          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#566B67]">
             {subject.description}
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-4 text-sm text-zinc-500">
-            <span className="inline-flex items-center gap-1.5">
-              <Layers className="h-4 w-4" />
+          <div className="mt-6 flex flex-wrap items-center gap-3 text-xs font-medium text-[#566B67]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF5F3] px-3 py-1 text-[#0D5249]">
+              <Layers className="h-3.5 w-3.5" />
               {subject.section_count} sections
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <BookOpen className="h-4 w-4" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF5F3] px-3 py-1 text-[#0D5249]">
+              <BookOpen className="h-3.5 w-3.5" />
               {subject.video_count} lessons
             </span>
             {subject.total_duration_seconds > 0 && (
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-4 w-4" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF5F3] px-3 py-1 text-[#0D5249]">
+                <Clock className="h-3.5 w-3.5" />
                 {formatTotalDuration(subject.total_duration_seconds)} total
               </span>
             )}
@@ -170,14 +162,14 @@ export default function SubjectOverviewPage() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href={`/auth/login?next=${encodeURIComponent(`/subjects/${subjectId}`)}`}
-              className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800"
+              className="inline-flex items-center gap-2 rounded-full bg-[#0D5249] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#093E37]"
             >
               <span>Sign in to start learning</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href={`/auth/register?next=${encodeURIComponent(`/subjects/${subjectId}`)}`}
-              className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-5 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+              className="inline-flex items-center gap-2 rounded-full border border-[#E3ECEA] bg-white px-6 py-2.5 text-sm font-semibold text-[#112220] transition-colors hover:border-[#0D5249]/35 hover:bg-[#EDF5F3]"
             >
               Create free account
             </Link>
@@ -186,19 +178,23 @@ export default function SubjectOverviewPage() {
       </div>
 
       {sections.length > 0 && (
-        <div className="mt-8">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-500">
+        <div className="mt-10">
+          <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#566B67]">
             Curriculum Overview
           </h2>
-          <div className="mt-3 divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white">
+          <div className="mt-3 divide-y divide-[#E3ECEA] overflow-hidden rounded-2xl border border-[#E3ECEA] bg-white shadow-card">
             {sections.map((section) => (
-              <div key={section.id} className="flex items-center justify-between px-5 py-4">
+              <div key={section.id} className="flex items-center justify-between gap-4 px-6 py-4">
                 <div>
-                  <p className="text-xs font-medium text-zinc-400">Section {section.order_index}</p>
-                  <p className="mt-0.5 text-sm font-medium text-zinc-900">{section.title}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0D5249]">
+                    Section {section.order_index}
+                  </p>
+                  <p className="mt-0.5 font-serif text-base font-semibold text-[#112220]">
+                    {section.title}
+                  </p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 text-xs text-zinc-500">
-                  <Lock className="h-3.5 w-3.5 text-zinc-400" />
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#FEF6E4] px-3 py-1 text-xs font-medium text-[#9E6E10]">
+                  <Lock className="h-3 w-3 text-[#E0A83B]" />
                   {section.video_count} videos
                 </span>
               </div>

@@ -7,16 +7,34 @@ import { Subject } from '@/lib/types';
 
 export type SubjectCategory = 'All Subjects' | 'Backend' | 'Frontend' | 'Full Stack';
 
+interface CoverAssetConfig {
+  src: string;
+  bgClass: string;
+  imgClass: string;
+  showTopScrim: boolean;
+  bottomDivider?: boolean;
+}
+
 /**
- * Default Unsplash cover photos keyed by course track.
- * Courses with a custom `thumbnail_url` (non-YouTube) in the database/seed
- * automatically take precedence over these defaults.
+ * Built-in local cover images stored in `frontend/public/images/`.
+ * Update these files or swap `thumbnail_url` in the database/seed anytime.
  */
-export const DEFAULT_COVER_IMAGES: Record<string, string> = {
-  'java-full-stack-fundamentals':
-    'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
-  'react-nextjs-mastery':
-    'https://images.unsplash.com/photo-1593062096033-9a26b09da705?auto=format&fit=crop&w=1200&q=80',
+export const DEFAULT_COVER_ASSETS: Record<string, CoverAssetConfig> = {
+  'react-nextjs-mastery': {
+    src: '/images/react-cover.png',
+    bgClass: 'bg-black',
+    imgClass:
+      'h-full w-full object-contain px-4 pb-3 pt-10 transition-transform duration-300 group-hover:scale-105',
+    showTopScrim: false,
+  },
+  'java-full-stack-fundamentals': {
+    src: '/images/java-cover.png',
+    bgClass: 'bg-white',
+    imgClass:
+      'h-full w-full object-contain px-6 pb-4 pt-12 transition-transform duration-300 group-hover:scale-105',
+    showTopScrim: false,
+    bottomDivider: true,
+  },
 };
 
 export function getSubjectCategories(
@@ -66,7 +84,6 @@ export function getSubjectCategories(
 interface SubjectMeta {
   badgeLabel: string;
   techTag: string;
-  fallbackCoverUrl: string;
   Icon: typeof Coffee;
 }
 
@@ -79,7 +96,6 @@ export function getSubjectMeta(
     return {
       badgeLabel: 'Full Stack Track',
       techTag: 'Java · Spring Boot',
-      fallbackCoverUrl: DEFAULT_COVER_IMAGES['java-full-stack-fundamentals'],
       Icon: Coffee,
     };
   }
@@ -88,7 +104,6 @@ export function getSubjectMeta(
     return {
       badgeLabel: 'Frontend Track',
       techTag: 'React · Next.js 14',
-      fallbackCoverUrl: DEFAULT_COVER_IMAGES['react-nextjs-mastery'],
       Icon: Layers,
     };
   }
@@ -99,24 +114,38 @@ export function getSubjectMeta(
   return {
     badgeLabel: `${primary} Track`,
     techTag: `${primary} Curriculum`,
-    fallbackCoverUrl: DEFAULT_COVER_IMAGES['java-full-stack-fundamentals'],
     Icon: BookOpen,
   };
 }
 
-function resolveCoverImageUrl(
+function resolveCoverAsset(
   subject: Pick<Subject, 'title' | 'slug' | 'description' | 'thumbnail_url'>
-): string {
+): CoverAssetConfig {
+  // Match known local course covers first so the uploaded artwork is always used
+  if (DEFAULT_COVER_ASSETS[subject.slug]) {
+    return DEFAULT_COVER_ASSETS[subject.slug];
+  }
+
+  const haystack = `${subject.title} ${subject.slug}`.toLowerCase();
+  if (haystack.includes('react') || haystack.includes('next')) {
+    return DEFAULT_COVER_ASSETS['react-nextjs-mastery'];
+  }
+  if (haystack.includes('java') || haystack.includes('spring')) {
+    return DEFAULT_COVER_ASSETS['java-full-stack-fundamentals'];
+  }
+
   const raw = subject.thumbnail_url?.trim();
   if (raw && !raw.includes('img.youtube.com')) {
-    return raw;
+    return {
+      src: raw,
+      bgClass: 'bg-slate-100',
+      imgClass:
+        'h-full w-full object-cover transition-transform duration-300 group-hover:scale-105',
+      showTopScrim: true,
+    };
   }
 
-  if (DEFAULT_COVER_IMAGES[subject.slug]) {
-    return DEFAULT_COVER_IMAGES[subject.slug];
-  }
-
-  return getSubjectMeta(subject).fallbackCoverUrl;
+  return DEFAULT_COVER_ASSETS['java-full-stack-fundamentals'];
 }
 
 interface SubjectCoverProps {
@@ -132,27 +161,26 @@ export function SubjectCover({ subject, variant = 'card' }: SubjectCoverProps) {
   const { Icon } = meta;
   const isHero = variant === 'hero';
 
-  const resolvedUrl = resolveCoverImageUrl(subject);
+  const asset = resolveCoverAsset(subject);
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
     setImageFailed(false);
-  }, [resolvedUrl]);
+  }, [asset.src]);
 
   return (
     <div
-      className={`relative w-full overflow-hidden bg-slate-100 ${
-        isHero ? 'aspect-[21/8] min-h-[220px]' : 'aspect-[16/9]'
-      }`}
+      className={`relative w-full overflow-hidden ${asset.bgClass} ${
+        asset.bottomDivider ? 'border-b border-[#E3ECEA]' : ''
+      } ${isHero ? 'aspect-[21/8] min-h-[220px]' : 'aspect-[16/9]'}`}
     >
-      {/* Real cover photograph or graceful neutral slate fallback */}
+      {/* Course cover image or graceful neutral slate fallback */}
       {!imageFailed ? (
         <img
-          src={resolvedUrl}
+          src={asset.src}
           alt={subject.title}
-          loading="lazy"
           onError={() => setImageFailed(true)}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className={asset.imgClass}
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-slate-200 text-slate-500">
@@ -162,8 +190,10 @@ export function SubjectCover({ subject, variant = 'card' }: SubjectCoverProps) {
         </div>
       )}
 
-      {/* Subtle top-only dark scrim so frosted badges remain crisp */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 via-black/15 to-transparent" />
+      {/* Subtle top-only dark scrim when rendering full-bleed photos */}
+      {asset.showTopScrim && (
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 via-black/15 to-transparent" />
+      )}
 
       {/* Top frosted badges */}
       <div
@@ -171,13 +201,13 @@ export function SubjectCover({ subject, variant = 'card' }: SubjectCoverProps) {
           isHero ? 'p-5 sm:p-6' : 'p-4'
         }`}
       >
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-2.5 py-1 text-[11px] font-medium tracking-wide text-white backdrop-blur-md">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/65 px-2.5 py-1 text-[11px] font-medium tracking-wide text-white backdrop-blur-md">
           <span className="h-1.5 w-1.5 rounded-full bg-[#7AC7B8]" />
           {meta.badgeLabel}
         </span>
 
         {subject.total_duration_seconds > 0 && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+          <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
             <Clock className="h-3 w-3 text-white/85" />
             {formatTotalDuration(subject.total_duration_seconds)}
           </span>

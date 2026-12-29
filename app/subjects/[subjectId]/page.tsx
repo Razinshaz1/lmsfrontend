@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, BookOpen, Clock, Layers, Lock } from 'lucide-react';
-import { SubjectCover } from '@/components/SubjectCover';
+import { getSubjectMeta, SubjectCover } from '@/components/SubjectCover';
 import { apiClient, getApiErrorMessage } from '@/lib/apiClient';
 import { formatTotalDuration } from '@/lib/format';
 import { FirstVideoResponse, Subject } from '@/lib/types';
@@ -135,7 +135,10 @@ export default function SubjectOverviewPage() {
         <SubjectCover subject={subject} variant="hero" />
 
         <div className="p-6 sm:p-8">
-          <h1 className="font-serif text-2xl font-semibold tracking-[-0.02em] text-[#112220] sm:text-3xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0D5249]">
+            {getSubjectMeta(subject).techTag}
+          </p>
+          <h1 className="mt-2 font-serif text-2xl font-semibold tracking-[-0.02em] text-[#112220] sm:text-3xl">
             {subject.title}
           </h1>
           <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#566B67]">

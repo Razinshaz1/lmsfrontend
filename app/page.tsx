@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, BookOpen, Clock, Layers, Search, Sparkles } from 'lucide-react';
 import {
   getSubjectCategories,
+  getSubjectMeta,
   SubjectCategory,
   SubjectCover,
 } from '@/components/SubjectCover';
@@ -239,11 +240,12 @@ export default function HomePage() {
                   <SubjectCover subject={subject} variant="card" />
 
                   <div className="flex flex-1 flex-col p-6">
-                    <div className="flex items-start justify-between gap-3">
-                      <h2 className="font-serif text-[1.3rem] font-semibold leading-snug tracking-[-0.02em] text-[#112220] transition-colors group-hover:text-[#0D5249]">
-                        {subject.title}
-                      </h2>
-                    </div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0D5249]">
+                      {getSubjectMeta(subject).techTag}
+                    </p>
+                    <h2 className="mt-1.5 font-serif text-[1.3rem] font-semibold leading-snug tracking-[-0.02em] text-[#112220] transition-colors group-hover:text-[#0D5249]">
+                      {subject.title}
+                    </h2>
 
                     <p className="mt-2.5 line-clamp-2 flex-1 text-sm leading-relaxed text-[#566B67]">
                       {subject.description || 'Structured, sequential video learning path.'}
